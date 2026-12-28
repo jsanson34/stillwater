@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <title>Stillwater</title>
 <meta name="claude:search" content="Stillwater is a minimal guided meditation app. A living, Siri-like orb breathes with you while a calm male or female voice guides 1, 3 or 5 minute sessions for anxiety, relax, breath, sound scan and focus. Similar to Balance or Headspace.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stillwater">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,15 +17,20 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#071017;--ink:#e8f1f1;--mute:#7f9a9e;--card:#0f1d26;--line:rgba(255,255,255,.09)}}
 :root[data-theme="dark"]{--bg:#071017;--ink:#e8f1f1;--mute:#7f9a9e;--card:#0f1d26;--line:rgba(255,255,255,.09)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+html,body{margin:0;height:100%;min-height:100vh;min-height:100dvh;overscroll-behavior:none}
+*{touch-action:manipulation}
+body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#sess,#intro,#done{height:100vh;height:100dvh}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden}
 button{font-family:inherit;cursor:pointer}
-#home{max-width:520px;margin:0 auto;padding:14px 16px 70px}
-.hd2{display:flex;align-items:center;justify-content:space-between;padding:18px 6px 10px}
+#home{max-width:520px;margin:0 auto;padding:14px 16px 70px;min-height:100vh;min-height:100dvh}
+.hd2{display:flex;align-items:center;justify-content:space-between;padding:18px 6px 30px}
+#list{margin-top:8px}
 .hd2 small{display:block;font-size:15px;color:var(--mute);margin-bottom:8px}
 .hd2 h1{font-family:var(--serif);font-weight:300;font-size:33px;line-height:1.08;letter-spacing:-.02em;margin:0;max-width:230px}
 .hd2 canvas{width:112px;height:112px;margin:-14px -8px -14px 0;flex:none}
-.mc{position:relative;display:flex;align-items:center;gap:16px;width:100%;height:90px;padding:0 18px 0 15px;margin-bottom:10px;border:1px solid var(--line);border-radius:30px;background:var(--card);color:var(--ink);text-align:left;box-shadow:0 12px 30px -20px rgba(8,30,40,.5);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.mc{position:relative;display:flex;align-items:center;gap:16px;width:100%;height:90px;padding:0 18px 0 15px;margin-bottom:13px;border:1px solid var(--line);border-radius:30px;background:var(--card);color:var(--ink);text-align:left;box-shadow:0 12px 30px -20px rgba(8,30,40,.5);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
 .mc:active{transform:scale(.975)}
 .ic{flex:none;width:58px;height:58px;border-radius:20px;display:grid;place-items:center;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),0 10px 22px -10px var(--g)}
 .ic svg,.dot svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -205,6 +211,7 @@ class Orb{
   constructor(cv,size,cols){
     const d=Math.min(window.devicePixelRatio||1,2);cv.width=cv.height=size*d;
     this.g=cv.getContext("2d");this.g.scale(d,d);this.s=size;this.cols=cols;
+    this.K=.5;this.oc=document.createElement("canvas");this.oc.width=this.oc.height=Math.max(8,Math.ceil(size*this.K));this.og=this.oc.getContext("2d");this.og.setTransform(this.K,0,0,this.K,0,0);
     this.sc=.9;this.tgt=.9;this.tau=2;this.edge=new Float32Array(64);this.rip=[];this.cyc=0;this.inh=4;this.bt=0;this.hold=false;this.open=.5;this.en=0;this.spk=0;this.t=Math.random()*50;this.run=false;
     this.bl=[...Array(6)].map((_,i)=>({ph:Math.random()*6.28,sp:.22+Math.random()*.34,rot:Math.random()*6.28,k:i}));
   }
@@ -213,7 +220,7 @@ class Orb{
   stop(){this.run=false}
   ripple(d){this.rip.push({t0:performance.now(),dur:3200,a:Math.min(.55,.2+(d||14)/90)})}
   draw(dt){
-    const g=this.g,s=this.s,c=s/2,cols=this.cols;
+    const G=this.g,g=this.og,s=this.s,c=s/2,cols=this.cols;
     this.t+=dt*(.5+this.en*.2);
     if(this.cyc){if(!this.hold)this.bt+=dt;const ph=this.bt%this.cyc,x=ph<this.inh?ph/this.inh:1-(ph-this.inh)/(this.cyc-this.inh);this.open=.5-.5*Math.cos(Math.PI*x);this.sc=.72+.4*this.open}
     else this.sc+=(this.tgt-this.sc)*(1-Math.exp(-dt/this.tau));
@@ -236,13 +243,15 @@ class Orb{
         const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;k?g.lineTo(x,y):g.moveTo(x,y);{const dx=x-c,dy=y-c,rr=Math.sqrt(dx*dx+dy*dy),bn=((Math.atan2(dy,dx)+Math.PI)/6.2832*64|0)&63;if(rr>this.edge[bn])this.edge[bn]=rr}
       }
       g.closePath();
-      const gr=g.createRadialGradient(cx,cy,R*.05,cx,cy,R*1.12);
-      gr.addColorStop(0,rgba(col,.10));gr.addColorStop(.55,rgba(col,.36));gr.addColorStop(.88,rgba(col,.30));gr.addColorStop(1,rgba(col,0));
+      const gr=g.createRadialGradient(cx,cy,R*.05,cx,cy,R*1.22);
+      gr.addColorStop(0,rgba(col,.10));gr.addColorStop(.42,rgba(col,.34));gr.addColorStop(.7,rgba(col,.22));gr.addColorStop(.9,rgba(col,.06));gr.addColorStop(1,rgba(col,0));
       g.fillStyle=gr;g.fill();
     });
     const core=g.createRadialGradient(c,c,0,c,c,base*.8);
     core.addColorStop(0,"rgba(255,255,255,.24)");core.addColorStop(.6,"rgba(255,255,255,.06)");core.addColorStop(1,"rgba(255,255,255,0)");
-    g.fillStyle=core;g.fillRect(0,0,s,s);if(this.rip.length){const now=performance.now();this.rip=this.rip.filter(r=>now-r.t0<r.dur);for(const r of this.rip){const k=(now-r.t0)/r.dur,e=1-Math.pow(1-k,2);g.beginPath();g.arc(c,c,92+e*50,0,6.2832);g.strokeStyle=`rgba(255,255,255,${(r.a*Math.pow(1-k,1.6)).toFixed(3)})`;g.lineWidth=1.4*(1-k)+.4;g.stroke()}}
+    g.fillStyle=core;g.fillRect(0,0,s,s);
+    G.globalCompositeOperation="source-over";G.clearRect(0,0,s,s);G.imageSmoothingEnabled=true;try{G.imageSmoothingQuality="high"}catch(e){}G.drawImage(this.oc,0,0,s,s);
+    if(this.rip.length){const now=performance.now();this.rip=this.rip.filter(r=>now-r.t0<r.dur);for(const r of this.rip){const k=(now-r.t0)/r.dur,e=1-Math.pow(1-k,2);G.beginPath();G.arc(c,c,92+e*50,0,6.2832);G.strokeStyle=`rgba(255,255,255,${(r.a*Math.pow(1-k,1.6)).toFixed(3)})`;G.lineWidth=1.4*(1-k)+.4;G.stroke()}}
     if(this.onframe)this.onframe();
     g.globalCompositeOperation="source-over";
     
@@ -337,6 +346,14 @@ function ambStop(sec=3){
   setTimeout(()=>a.nodes.forEach(n=>{try{n.stop()}catch(e){}}),sec*1000+300);
 }
 
+/* zoom lock + browser-bar colour that follows the screen */
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener("dblclick",e=>e.preventDefault());
+let _lt=0;document.addEventListener("touchend",e=>{const n=Date.now(),t=e.target;if(n-_lt<350&&!(t&&t.closest&&t.closest("button,select,input,label,a")))e.preventDefault();_lt=n},{passive:false});
+function setTheme(c){let m=document.querySelectorAll('meta[name="theme-color"]');if(!m.length){const x=document.createElement("meta");x.name="theme-color";document.head.appendChild(x);m=[x]}m.forEach(x=>x.setAttribute("content",c))}
+function chromeSession(m){const c=mix(m.c[0],BASE,.9);document.documentElement.style.backgroundColor=c;document.body.style.backgroundColor=c;setTheme(c)}
+function chromeHome(){document.documentElement.style.backgroundColor="";document.body.style.backgroundColor="";let c="";try{c=getComputedStyle(document.body).backgroundColor}catch(e){}setTheme(c||"#f1f4f4")}
 /* AUDIO RULE (standing requirement, do not regress): the guided voice and the background sound must play regardless of the
    phone's ringer/silent switch. Both go through ONE Web Audio route (voice = decoded clips on a gain node), while a silent looping
    <audio id="keep"> plays the whole session (nothing else may use an HTMLAudio element, or iOS pauses it) so the page stays in the
@@ -427,10 +444,10 @@ function startSrc(a,buf,off,id,end){
 function pauseVoice(){if(VS&&!VS.stopped&&actx){const v=VS;v.off+=actx.currentTime-v.t0;v.stopped=true;v.src.onended=null;try{v.src.stop()}catch(e){}VS=null;VP=v}}
 function resumeVoice(){if(VP&&actx&&VB[VP.id]){const v=VP;VP=null;startSrc(actx,VB[v.id],v.off,v.id,v.end)}}
 function showTap(){const w=$("warn");w.textContent="Tap here to start the voice";w.style.display="block"}
-function playClip(id,end,speech,ok,blocked){
+function playClip(id,end,speech,ok,blocked,tok){
   const a=ctx();if(!a||!CLIPS[id])return false;
   voiceNode(a);setLevel(target());if(a.state!=="running"){try{a.resume()}catch(e){}}
-  loadVoice(a,id).then(b=>{if(!R)return;startSrc(a,b,0,id,end);ok();setTimeout(()=>{if(a.state!=="running"&&VS)blocked()},800)}).catch(speech);
+  loadVoice(a,id).then(b=>{if(!R||R.tok!==tok)return;startSrc(a,b,0,id,end);ok();setTimeout(()=>{if(a.state!=="running"&&VS)blocked()},800)}).catch(speech);
   return true;
 }
 function say(t,id){
@@ -438,7 +455,7 @@ function say(t,id){
   const end=()=>{if(fin||!R||R.tok!==tok)return;fin=true;sessO.spk=0;duck(false);R.busy=false;R.idx++;R.lastEnd=R.t};
   const fb=Math.max(3500,t.split(" ").length*480),clip=clipFor(id);
   const speech=()=>{if(!window.speechSynthesis){R.timer=setTimeout(end,fb);return}speechSynthesis.cancel();speakSeq(t,tok,end,()=>{began=true})};
-  if(clip&&playClip(id,end,speech,()=>{began=true;$("warn").style.display="none";sessO.spk=VON?1:0;if(VON)duck(true);if(HAPL[id])pulse(HAPL[id],true)},showTap)){}else speech();
+  if(clip&&playClip(id,end,speech,()=>{began=true;$("warn").style.display="none";sessO.spk=VON?1:0;if(VON)duck(true);if(HAPL[id])pulse(HAPL[id],true)},showTap,tok)){}else speech();
   setTimeout(()=>{if(R&&R.tok===tok&&!began&&!R.warned&&VON){R.warned=true;const w=$("warn");w.textContent="Can’t hear the voice? Tap here.";w.style.display="block"}},3500);
   const hard=()=>{if(!R||R.tok!==tok||fin)return;if(R.paused){setTimeout(hard,5000);return}end()};setTimeout(hard,60000);
 }
@@ -505,7 +522,7 @@ function start(delay=1500){
   else{L=m.l.filter(x=>x[0]<=LV[S.len]);const n=L.length,tail=S.len===1?9:14;st=L.map((_,i)=>i===0?0:2+(D-2-tail)*i/n)}
   R={m,L,st,D,t:0,idx:0,busy:false,paused:false,tok:0,lastEnd:-9,warned:false,plan:!!m.plan,last:performance.now(),live:false};
   const s=$("sess");s.classList.remove("fading","idle");s.style.background=bgOf(m.c[0]);$("sTitle").textContent=m.n;$("warn").style.display="none";
-  $("pBtn").innerHTML=ICON_PAUSE;paintPills();s.classList.add("show");$("left").textContent=fmt(D);
+  $("pBtn").innerHTML=ICON_PAUSE;paintPills();s.classList.add("show");chromeSession(m);$("left").textContent=fmt(D);
   buildRing(hx(ORB[sel][4]).join(","));
   homeO.stop();sessO=sessO||new Orb($("sOrb"),360,ORB[sel]);sessO.cols=ORB[sel];sessO.cyc=10;sessO.inh=4;sessO.bt=0;sessO.hold=true;sessO.onframe=drawRing;sessO.start();
   lockScreen();wake();
@@ -544,7 +561,7 @@ function cleanup(){
   if(!R)return;clearTimeout(R.go);clearInterval(R.int);clearTimeout(R.timer);clearTimeout(idleT);clearHap();R.tok++;
   clearInterval(fadeT);stopClip();setLevel(1);if(window.speechSynthesis)speechSynthesis.cancel();
   ambStop(3);sessO.stop();homeO.start();awake(false);
-  $("sess").classList.remove("show","fading","idle");$("sndp").classList.remove("show");R=null;
+  $("sess").classList.remove("show","fading","idle");$("sndp").classList.remove("show");R=null;chromeHome();
 }
 function exitSession(){
   if(!R)return;S.tot=(S.tot||0)+Math.floor(R.t);save();R.tok++;clearInterval(R.int);clearTimeout(R.go);clearHap();
@@ -556,7 +573,7 @@ function finish(){
   const m=R.m,len=S.len;S.tot=(S.tot||0)+R.D;save();cleanup();chime();
   $("done").style.background=bgOf(m.c[0]);$("dTxt").textContent=`${len} minute${len>1?"s":""} of ${m.n.toLowerCase()}. Take a moment before you carry on.`;
   const mins=Math.round(S.tot/60);$("dTot").textContent=mins>0?`${mins} minute${mins>1?"s":""} of stillness so far`:"";
-  $("done").classList.add("show");
+  chromeSession(m);$("done").classList.add("show");
 }
 $("pBtn").onclick=pause;$("bBtn").onclick=()=>seek(-10);$("fBtn").onclick=()=>seek(10);$("eBtn").onclick=askQuit;
 $("vPill").onclick=toggleVoice;$("sPill").onclick=()=>{$("sndp").classList.add("show");clearTimeout(idleT)};
@@ -564,7 +581,7 @@ $("sClose").onclick=()=>{$("sndp").classList.remove("show");wake()};
 $("sess").addEventListener("pointerdown",()=>{if(R)wake()});
 $("qKeep").onclick=()=>{$("quit").classList.remove("show");if(quitPaused&&R&&R.paused)pause();quitPaused=false};
 $("qEnd").onclick=()=>{$("quit").classList.remove("show");quitPaused=false;exitSession()};
-$("dBtn").onclick=()=>$("done").classList.remove("show");
+$("dBtn").onclick=()=>{$("done").classList.remove("show");chromeHome()};
 $("warn").onclick=()=>{$("warn").style.display="none";ctx();if(!R)return;R.tok++;R.busy=false;stopClip()};
 $("go").onclick=begin;
 </script>

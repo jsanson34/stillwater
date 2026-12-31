@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Stillwater</title>
-<meta name="claude:search" content="Stillwater is a minimal guided meditation app. A living, Siri-like orb breathes with you while a calm male or female voice guides 1, 3 or 5 minute sessions for anxiety, relax, breath, sound scan and focus. Similar to Balance or Headspace.">
+<meta name="claude:search" content="Stillwater is a minimal guided meditation app with a living orb. Pick Anxiety, Relax, Breath, Sound Scan, Commute or a sleep story, set the pace and background sound, and listen. Similar to Balance or Headspace.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stillwater">
@@ -173,6 +173,22 @@ button{font-family:inherit;cursor:pointer}
 html.land{--ph:100vw;overflow:hidden;width:100%;height:100%}
 html.land body{position:fixed;left:50%;top:50%;width:100vh;height:100vw;min-height:0;margin:0;overflow:hidden auto;transform:translate(-50%,-50%) rotate(var(--rot))}
 #sheet .row{border:0;padding:0;margin-top:14px}#intro .itx p{transition:opacity 1.8s ease}#blk{transition:opacity 1.8s ease}
+/* 2. press */
+#sheet .go{transition:transform .14s ease,filter .14s ease}
+#sheet .go:active,#sheet .go.pressed{transform:scale(.95);filter:brightness(.85)}
+#sheet .go.pressed{pointer-events:none}
+#intro.show:not(.out){animation:introIn .5s ease .25s backwards}@keyframes introIn{from{opacity:0}}
+/* 3. even glass: one clean hairline, no separate top highlight */
+.pill,.ib:not(.main){background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);box-shadow:none}
+.ib:before{display:none}
+/* 4. paint the whole screen, including any strip below the page, without moving content */
+html{background:var(--bg)}
+#intro::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:#fff}
+html:has(#intro.show),html:has(#intro.show) body{background:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #intro::after{background:#000}html:not([data-theme="light"]):has(#intro.show),html:not([data-theme="light"]):has(#intro.show) body{background:#000}}
+:root[data-theme="dark"] #intro::after{background:#000}html[data-theme="dark"]:has(#intro.show),html[data-theme="dark"]:has(#intro.show) body{background:#000}
+html:has(#sess.show),html:has(#sess.show) body,html:has(#night.show),html:has(#night.show) body{background:#03080c}
+html:has(#night.show),html:has(#night.show) body{background:#000}
 </style>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -555,12 +571,12 @@ function seek(d){
   $("left").textContent=fmt(Math.max(0,Math.ceil(R.D-R.t)));ring.p=Math.min(1,R.t/R.D);rebuildFill();wake();
 }
 function begin(){
-  closeSheet();const m=M[sel];VON=S.voice;PACE=paceOf();
+  const go=$("go");go.classList.add("pressed");setTimeout(()=>{closeSheet();go.classList.remove("pressed")},280);const m=M[sel];VON=S.voice;PACE=paceOf();
   ctx();awake(true);voiceNode(actx);setLevel(target());preloadVoice(m);chime();ambStart();pulse(HS.start);
   const it=$("intro"),t1=$("t1"),t2=$("t2");
   $("scene").style.background=`linear-gradient(180deg,${mix(m.c[0],"#ffffff",.9)},${mix(m.c[1],"#ffffff",.88)})`;
   $("scene").classList.remove("off");$("dk").classList.remove("off");
-  t1.classList.remove("on");t2.classList.remove("on");$("itx").classList.remove("fade");
+  [t1,t2].forEach(t=>{t.style.transition="none";t.classList.remove("on")});$("blk").classList.remove("on");void t1.offsetWidth;[t1,t2].forEach(t=>t.style.transition="");$("itx").classList.remove("fade");
   it.classList.remove("out");it.classList.add("show");$("t2").textContent=m.n==="Commute"?"Keep your eyes open.":"Close your eyes.";
   introT.forEach(clearTimeout);
   introT=[[500,()=>t1.classList.add("on")],[3400,()=>t1.classList.remove("on")],[4900,()=>t2.classList.add("on")],

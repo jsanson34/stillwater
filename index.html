@@ -189,6 +189,14 @@ html:has(#intro.show),html:has(#intro.show) body{background:#fff}
 :root[data-theme="dark"] #intro::after{background:#000}html[data-theme="dark"]:has(#intro.show),html[data-theme="dark"]:has(#intro.show) body{background:#000}
 html:has(#sess.show),html:has(#sess.show) body,html:has(#night.show),html:has(#night.show) body{background:#03080c}
 html:has(#night.show),html:has(#night.show) body{background:#000}
+html,body{overscroll-behavior:none}
+#sheet{overscroll-behavior:contain;scrollbar-width:none}#sheet::-webkit-scrollbar{display:none}
+html.sa #home{height:calc(var(--ph) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:0!important;box-sizing:border-box}
+html.sa #sheet,html.sa #bd,html.sa #intro,html.sa #sess,html.sa #night,html.sa #blk,html.sa #sndp,html.sa #pcp,html.sa #quit{bottom:calc(-1*var(--gap,0px))}
+/* 5. stories swipe sideways in one row, so the drawer needs no scroll bar */
+#sheet #stSeg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;margin:0 -20px;padding:0 20px}
+#stSeg::-webkit-scrollbar{display:none}
+#list{justify-content:center}#stSeg button{flex:none;white-space:nowrap}
 </style>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -242,6 +250,11 @@ html:has(#night.show),html:has(#night.show) body{background:#000}
 <script>
 const isLand=()=>document.documentElement.classList.contains("land");
 function orient(){const l=matchMedia("(orientation: landscape) and (pointer: coarse) and (max-height: 600px)").matches,h=document.documentElement;h.classList.toggle("land",l);const a=(screen.orientation&&screen.orientation.angle)??window.orientation;h.style.setProperty("--rot",a===270||a===-90?"90deg":"-90deg")}
+const SA=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const fullH=()=>SA&&!isLand()?Math.max(innerHeight,screen.height):innerHeight;
+function fit(){const h=document.documentElement,on=SA&&!isLand();h.classList.toggle("sa",on);
+  if(on){h.style.setProperty("--ph",fullH()+"px");h.style.setProperty("--gap",(fullH()-innerHeight)+"px")}else{h.style.removeProperty("--ph");h.style.removeProperty("--gap")}}
+["resize","orientationchange","pageshow","load","scroll"].forEach(e=>addEventListener(e,()=>{orient();fit()}));setTimeout(fit,0);
 addEventListener("resize",orient);addEventListener("orientationchange",orient);orient();
 const $=id=>document.getElementById(id);
 const M=[{"n":"Anxiety","d":"Cyclic sighing and grounding to calm racing thoughts.","c":["#2f4fb0","#86a4f5"],"l":[[1,"Let your eyes close, and settle into your seat.","anxiety-01"],[3,"Feel the weight of your body, and let the chair hold you.","anxiety-02"],[1,"Two short breaths in through the nose, then one long sigh out.","anxiety-03"],[2,"Again. Two short sips of air in, and a long, slow sigh out. A longer exhale tells your body that it is safe.","anxiety-04"],[3,"Once more. In, in, and a long sigh out. Let your shoulders fall.","anxiety-05"],[2,"Now notice what you are feeling, without trying to change it. Where do you feel it in your body?","anxiety-06"],[1,"Silently name it. This is anxiety, and it is allowed to be here.","anxiety-07"],[3,"Naming a feeling softens it. You are already making a little space around it.","anxiety-08"],[2,"Let’s bring you back to the present. Notice five sounds around you, near and far.","anxiety-09"],[3,"Now four things you can feel. Your feet, your hands, the fabric on your skin, the air on your face.","anxiety-10"],[3,"Three slow breaths. Feel the air move in, and out.","anxiety-11"],[3,"Two things you can smell, or imagine something comforting, like fresh air, or warm tea.","anxiety-12"],[3,"And one kind thing you can tell yourself.","anxiety-13"],[1,"Anxiety is a wave. It rises, it peaks, and it passes.","anxiety-14"],[2,"Picture yourself standing at the shore. Let the wave come, and let it go, as you breathe.","anxiety-15"],[3,"You have felt this before, and it has always passed. It will pass again.","anxiety-16"],[2,"Thoughts are only thoughts. They are not facts, and they are not commands.","anxiety-17"],[3,"Place a hand on your chest, and feel the steady rhythm of your heart.","anxiety-18"],[2,"Silently say: I am safe in this moment, and I can take this one breath at a time.","anxiety-19"],[2,"Take one more long sigh out, and let your whole body soften.","anxiety-20"],[1,"When you’re ready, open your eyes. Carry this steadiness with you.","anxiety-21"]]},
@@ -380,10 +393,13 @@ function openSheet(i){
   sel=i;const m=M[i];paintPace();$("lenSeg").style.display=m.story?"none":"";$("stSeg").style.display=m.story?"":"none";$("lenLab").textContent=m.story?"Story":"Length";if(m.story)setStory(STORIES[S.story]?S.story:"garden");
   $("shDot").innerHTML=ICONS[i];$("shDot").style.background=tileBg(i);$("shDot").style.setProperty("--g",rgba(ORB[i][0],.6));
   $("shT").textContent=m.n;$("shD").textContent=m.d+(m.n==="Sound Scan"?" Includes gentle vibrations.":"");$("go").style.background=`linear-gradient(150deg,${m.c[0]},${m.c[1]})`;
-  window.scrollTo(0,0);document.body.scrollTop=0;const hd=document.querySelector(".hd2"),hb=hd.offsetTop+hd.offsetHeight;$("sheet").style.height=$("sheet").style.maxHeight=Math.max(480,(isLand()?innerWidth:innerHeight)-hb-6)+"px";paintSheet();$("bd").classList.add("show");$("sheet").classList.add("show");
+  window.scrollTo(0,0);document.body.scrollTop=0;const hd=document.querySelector(".hd2"),hb=hd.offsetTop+hd.offsetHeight;$("sheet").style.height=$("sheet").style.maxHeight=Math.max(480,(isLand()?innerWidth:fullH())-hb-6)+"px";paintSheet();$("bd").classList.add("show");$("sheet").classList.add("show");
 }
 function closeSheet(){$("bd").classList.remove("show");$("sheet").classList.remove("show")}
 $("bd").onclick=closeSheet;
+addEventListener("touchmove",e=>{const t=e.target;if(!t.closest||t.closest(".spd,#stSeg"))return;
+  const open=$("sheet").classList.contains("show"),box=open?t.closest("#sheet"):t.closest("#sndp,#pcp,#quit,#done")||document.scrollingElement;
+  if(!box||box.scrollHeight<=(box===document.scrollingElement?fullH():box.clientHeight)+2)e.preventDefault()},{passive:false});
 (()=>{const sh=$("sheet"),Y=t=>!isLand()?t.clientY:document.documentElement.style.getPropertyValue("--rot")==="-90deg"?t.clientX:-t.clientX;let y0=null,dy=0,t0=0;
   const down=(y,e)=>{if(e.target.closest(".spd"))return;if(sh.scrollTop>0&&!e.target.closest("#grab"))return;y0=y;dy=0;t0=Date.now()};
   const move=(y,e)=>{if(y0===null)return;dy=y-y0;if(dy<8){sh.style.transform="";return}if(e.cancelable)e.preventDefault();sh.style.transition="none";sh.style.transform=`translateY(${dy}px)`};
@@ -656,8 +672,7 @@ function cleanup(){
 }
 function exitSession(){
   if(!R)return;S.tot=(S.tot||0)+Math.floor(R.t);save();R.tok++;clearInterval(R.int);clearTimeout(R.go);clearHap();
-  $("sess").classList.add("fading");fadeTo(0,1100);ambSet(false);
-  setTimeout(cleanup,1300);
+  cleanup();
 }
 function askQuit(){if(!R)return;quitPaused=!R.paused;if(quitPaused)pause();$("quit").classList.add("show")}
 function finish(){
